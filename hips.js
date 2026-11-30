@@ -46,9 +46,11 @@ window.HIPS = {
     { name: "Pop-up to low lunge hold", dose: "4 each side, 3s hold", hold: 3, sides: 2, reps: 4 },
   ],
 
-  // Optional stretch routine on rest / surf days (Today on a rest day: "Start stretch routine").
+  // Optional routines on rest / surf days (Today on a rest day: "Start"). Each has its own card.
   // Same shape as above. Hold times here can differ from the Between sets card.
-  restDay: {
+  // How-to notes come from "how" below, or from movements.js for library movements.
+  restRoutines: [
+   {
     title: "Surf-day stretch",
     subtitle: "About 10 minutes for hips, upper back and ankles. Optional.",
     items: [
@@ -61,7 +63,19 @@ window.HIPS = {
       { name: "Child's pose with side reach", dose: "30s each side", hold: 30, sides: 2 },
       { name: "Knee-to-wall ankle mobility", dose: "10 each side" },
     ],
-  },
+   },
+   {
+    title: "Knees & ankles (ATG)",
+    subtitle: "About 7 minutes, Knees Over Toes style. Easy pace, no pain. Optional.",
+    items: [
+      { name: "Backwards walk / sled drag", dose: "2 min", hold: 120 },
+      { name: "Tibialis raise", dose: "2 × 20" },
+      { name: "Patrick step", dose: "15 each leg" },
+      { name: "Calf raise (slow, full range)", dose: "2 × 15" },
+      { name: "ATG split squat hold", dose: "20s each side", hold: 20, sides: 2 },
+    ],
+   },
+  ],
 
   // "How to do it" notes for the ⓘ buttons, by movement name.
   how: {
@@ -239,6 +253,16 @@ window.HIPS = {
       ],
       avoid: ["Standing up tall instead of staying low.", "Your back knee dragging on the floor."],
       demo: ["surf pop up drill"],
+    },
+    "ATG split squat hold": {
+      setup: "Take a long split stance with your front foot raised on a step if you need it, hands on something for support.",
+      steps: [
+        "Slide forward until your front knee is well past your toes and your back leg is close to straight.",
+        "Hold the bottom position, breathing slowly. Let your hands take as much weight as you need.",
+        "Switch legs after the timer.",
+      ],
+      avoid: ["Forcing depth. Raise the front foot higher if it's too much.", "Your front heel lifting."],
+      demo: ["atg split squat"],
     },
     "Child's pose with side reach": {
       setup: "Kneel and sit back toward your heels with your knees wide, arms stretched forward on the floor.",

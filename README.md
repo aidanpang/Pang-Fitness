@@ -7,10 +7,11 @@ A tiny iPhone web app for sticking to a 3-day-a-week weights program around surf
 - **How to do it** – every exercise (and each warm-up move) has a button that shows how to set up, the steps, the common mistakes to avoid, and a link to a YouTube demo.
 - **Swap** – shoulders cooked? Tap *Swap session* to switch today's session. The rest of the week re-shuffles so you still get all three sessions in.
 - **Week** – the 7 days at a glance. Tap any lift day to see that workout (sets × reps, rest). Tapping today's lift day takes you to Today, where you tick things off.
-- **Library** – 32 extra movements grouped by focus (Power, Paddle & Pull, Legs & Balance, Rotation & Core, Shoulder Health, Conditioning), each with sets × reps, a coaching cue and equipment. Pick a focus at the top to filter.
+- **Library** – 39 extra movements grouped by focus (Power, Paddle & Pull, Legs & Balance, Rotation & Core, Shoulder Health, Conditioning, Knees & Ankles (ATG)), each with sets × reps, a coaching cue and equipment. Pick a focus at the top to filter.
 - **Swap or add** – on a day, tap ⇄ on an exercise to swap it for a library movement (or remove it), or tap **+ Add Movement**. The library slides up over the day. Changes stick to that session every week until you tap **Reset to Program**; `program.js` itself is never changed.
 - **Between sets** – a hips card on Today with one Mobility and one Strength movement to do while you rest. Each session has a default pair; tap **Swap** on a slot to pick another from that slot's list for today's session only. Timed holds (e.g. pigeon stretch, Copenhagen plank) get a **Start** countdown that talks you through each side. Tap **ⓘ** on either slot for how to do it.
-- **Rest / surf days** – an optional **Surf-day stretch** (about 10 minutes: hips, upper back, ankles). Tap **Start stretch routine**, tick stretches off as you go, use **ⓘ** for how-tos and **Start** for timed holds.
+- **Rest / surf days** – two optional routines: **Surf-day stretch** (about 10 minutes: hips, upper back, ankles) and **Knees & ankles (ATG)** (about 7 minutes, Knees Over Toes style). Tap **Start** on either, tick moves off as you go, use **ⓘ** for how-tos and **Start** on timed holds.
+- **Workout for each day** – in Settings, pick which workout (Legs + Pull, Upper + Rotation, Hinge + Full Body Power) goes on each lift day. It applies every week; **Swap Session** on Today still changes just the current week.
 - **Settings** – pick your 3 lift days, and set/reset the start date of your 5-week cycle.
 - **5-week cycle** – shows "Week X of 5". Week 5 is the deload: sets are automatically halved.
 - **How to run it** – the rules are shown under every session.
