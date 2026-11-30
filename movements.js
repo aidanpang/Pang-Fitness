@@ -21,6 +21,7 @@ window.MOVEMENTS = {
     { name: "Rotation & Core", rest: "60-90 sec" },
     { name: "Shoulder Health", rest: "60 sec" },
     { name: "Conditioning", rest: "as written" },
+    { name: "Knees & Ankles (ATG)", rest: "60-90 sec" },
   ],
 
   list: [
@@ -67,5 +68,78 @@ window.MOVEMENTS = {
     // ---------- Conditioning: 8-10 rounds ----------
     { name: "Spin bike sprints", focus: "Conditioning", sets: "8-10", reps: "20s on / 40s off", cue: "All-out for 20 seconds, then easy spinning for 40.", equipment: "Spin bike" },
     { name: "KB swing EMOM", focus: "Conditioning", sets: "8-10", reps: "swings every minute", cue: "Start each minute with a set of crisp swings; rest for the rest of the minute.", equipment: "Kettlebell" },
+
+    // ---------- Knees & Ankles (ATG, "Knees Over Toes"): build up slowly, no pain ----------
+    // "how" (optional) adds full How to do it notes for the ⓘ button, same shape as program.js.
+    { name: "Backwards walk / sled drag", focus: "Knees & Ankles (ATG)", sets: "3", reps: "1-2 min", cue: "Short steps on the balls of your feet, knees bent, pushing through the front of your thighs.", equipment: "Treadmill, sled, or open ground", how: {
+      setup: "Treadmill: low speed, hold the rails, face away from the front. Sled: hold the straps at your waist and face the sled. No equipment: walk backwards on flat, clear ground or up a gentle slope.",
+      steps: [
+        "Walk backwards with short steps, staying on the balls of your feet.",
+        "Keep your knees bent so you feel the front of your thighs working.",
+        "Keep a steady pace for the whole time. Add speed, slope or sled weight over the weeks.",
+      ],
+      avoid: ["Big steps or locking your knees straight.", "Walking backwards anywhere you can trip. Clear the space first."],
+      demo: ["backwards sled drag", "backwards treadmill walk"],
+    } },
+    { name: "Tibialis raise", focus: "Knees & Ankles (ATG)", sets: "3", reps: "15-20", cue: "Back against a wall, heels out in front, lift your toes as high as you can.", equipment: "Wall (tib bar optional)", how: {
+      setup: "Lean your back against a wall with your heels about a foot out in front of you, legs straight. Further from the wall is harder.",
+      steps: [
+        "Lift your toes up toward your shins as high as you can, heels staying on the floor.",
+        "Lower slowly. That's one rep.",
+        "Go until the front of your shins burns.",
+      ],
+      avoid: ["Bending your knees to cheat the reps.", "Dropping your toes fast. Lower under control."],
+      demo: ["tibialis raise wall"],
+    } },
+    { name: "Patrick step", focus: "Knees & Ankles (ATG)", sets: "3", reps: "10-15/leg", cue: "Stand on a low step on one leg; bend that knee forward past your toes to touch the other heel to the floor.", equipment: "Low step or weight plate", how: {
+      setup: "Stand on a low step on one leg, with the other leg straight and hanging just in front of the step. Hold something for balance.",
+      steps: [
+        "Bend your standing knee so it travels forward over your toes, and slowly lower until the heel of your free leg touches the floor in front.",
+        "Push back up to straight. That's one rep.",
+        "Do all reps, then switch legs. Use a higher step as it gets easy.",
+      ],
+      avoid: ["Your standing heel lifting.", "Pain at the front of the knee. Use a lower step and go slower."],
+      demo: ["patrick step knees over toes"],
+    } },
+    { name: "ATG split squat", focus: "Knees & Ankles (ATG)", sets: "3", reps: "5-6/leg", cue: "Long stride; front knee travels well past the toes, back leg nearly straight. Start with the front foot raised.", equipment: "Step or bench (optional), dumbbells later", how: {
+      setup: "Take a long split stance. Start with your front foot raised on a step and hands on something for support; lower the step as you improve.",
+      steps: [
+        "Slide forward so your front knee travels well past your toes, until the back of your front thigh covers your calf.",
+        "Keep your back leg as straight as you comfortably can, so you feel a stretch at the front of that hip.",
+        "Push back up through your front foot. Do all reps, then switch legs.",
+      ],
+      avoid: ["Rushing to full depth. It takes weeks to build up to.", "Your front heel lifting."],
+      demo: ["atg split squat"],
+    } },
+    { name: "Nordic hamstring curl (assisted)", focus: "Knees & Ankles (ATG)", sets: "3", reps: "3-5", cue: "Knees on a pad, heels hooked; lower forward slowly as far as you can control, catch yourself, push back up.", equipment: "Pad, something to hook your heels under", how: {
+      setup: "Kneel on a pad with your heels hooked under something heavy (a loaded bar, a couch, or a partner holding them). Body straight from knees to head.",
+      steps: [
+        "Slowly lean forward, keeping your hips straight, as far as you can control with your hamstrings.",
+        "Catch yourself with your hands, then push off lightly and pull back up with your hamstrings.",
+        "A band from above around your chest makes it easier while you build up.",
+      ],
+      avoid: ["Bending at the hips to make it easier.", "Doing these the day before you surf. They make hamstrings very sore at first."],
+      demo: ["assisted nordic hamstring curl"],
+    } },
+    { name: "Reverse Nordic", focus: "Knees & Ankles (ATG)", sets: "3", reps: "6-8", cue: "Kneel tall, then lean back in one straight line from knees to head, only as far as is comfortable.", equipment: "Pad", how: {
+      setup: "Kneel tall on a pad, knees hip-width apart, glutes squeezed.",
+      steps: [
+        "Lean back slowly, keeping a straight line from your knees to your head.",
+        "Go only as far as you can control, then use your thighs to come back up.",
+        "Go a little further each week.",
+      ],
+      avoid: ["Bending at the hips or arching your back.", "Any sharp pain in the knee. Go less far."],
+      demo: ["reverse nordic"],
+    } },
+    { name: "Calf raise (slow, full range)", focus: "Knees & Ankles (ATG)", sets: "3", reps: "10-15", cue: "Balls of your feet on a step: all the way down, all the way up, pause at the top.", equipment: "Step", how: {
+      setup: "Stand with the balls of your feet on the edge of a step, holding something for balance.",
+      steps: [
+        "Lower your heels slowly as far as they go.",
+        "Rise up as high as you can and pause for a second at the top.",
+        "Keep your knees straight. One leg at a time once both legs is easy.",
+      ],
+      avoid: ["Bouncing at the bottom.", "Cutting the range short."],
+      demo: ["calf raise full range of motion"],
+    } },
   ],
 };

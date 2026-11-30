@@ -175,7 +175,10 @@
 
   /* movement library: focus picker + rows */
   .picker { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 8px 8px 16px; border-radius: 26px; background: var(--card); font-size: 17px; }
-  .picker select {
+  .row select.pill-select { flex: 1; min-width: 0; max-width: none; text-overflow: ellipsis; }
+  .plan-day { flex: 0 0 40px; font-weight: 600; }
+  .row.lib .lib-info { position: relative; top: auto; right: auto; margin: -8px -8px 0 0; }
+  .picker select, select.pill-select {
     -webkit-appearance: none; appearance: none; min-height: 40px; max-width: 70%; padding: 8px 34px 8px 16px; border: 0; border-radius: 999px;
     background: var(--fill-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2330d158' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
     color: var(--green); font: 600 17px var(--font);
@@ -378,13 +381,22 @@
       order: s.order && s.order.week === thisWeek && Array.isArray(s.order.list) ? s.order : null,   // swaps reset each week
       ticks: s.ticks && s.ticks.date === iso(today()) && s.ticks.done ? s.ticks : null,           // sets reset each day
       custom: cleanCustom(s.custom),       // sessions you've changed from the library, by session number
-      restDay: s.restDay && s.restDay.date === iso(today()) && s.restDay.done && typeof s.restDay.done === "object"   // rest-day stretch routine, today only
-        ? { date: s.restDay.date, open: !!s.restDay.open, done: s.restDay.done } : null,
+      plan: cleanPlan(s.plan),             // which workout goes on which weekday (Settings), every week
+      rest: s.rest && s.rest.date === iso(today()) && s.rest.open && typeof s.rest.open === "object" && s.rest.done && typeof s.rest.done === "object"   // rest-day routines, today only
+        ? { date: s.rest.date, open: s.rest.open, done: s.rest.done } : null,
       hipSwap: s.hipSwap && s.hipSwap.date === iso(today()) && typeof s.hipSwap.si === "number"   // "Between sets" swaps, today only
         ? { date: s.hipSwap.date, si: s.hipSwap.si, m: typeof s.hipSwap.m === "string" ? s.hipSwap.m : null, s: typeof s.hipSwap.s === "string" ? s.hipSwap.s : null }
         : null,
       updatedAt: typeof s.updatedAt === "number" ? s.updatedAt : 0,
     };
+  }
+  function cleanPlan(p) {
+    var out = {};
+    if (!p || typeof p !== "object") return out;
+    Object.keys(p).forEach(function (k) {
+      if (/^[0-6]$/.test(k) && typeof p[k] === "number" && p[k] >= 0 && p[k] < P.sessions.length && p[k] === (p[k] | 0)) out[k] = p[k];
+    });
+    return out;
   }
   function cleanCustom(c) {
     var out = {};
@@ -419,9 +431,15 @@
     return { week: (w % n) + 1, cycle: Math.floor(w / n) + 1, deload: (w % n) + 1 === n, of: n };
   }
   function sortedLiftDays() { return S.liftDays.slice().sort(function (a, b) { return a - b; }); }
+  // Which workout goes on each lift day, every week: your picks in Settings, otherwise Day 1 → 2 → 3 in order
+  function planFor(wd, pos) {
+    var v = S.plan[wd];
+    return typeof v === "number" && v >= 0 && v < P.sessions.length ? v : pos % P.sessions.length;
+  }
+  function basePlan() { return sortedLiftDays().map(function (d, pos) { return planFor(d, pos); }); }
   function weekOrder() {
-    if (S.order) return S.order.list;
-    return P.sessions.map(function (_, i) { return i; });
+    if (S.order) return S.order.list;                 // "Swap Session" changed this week only
+    return basePlan();
   }
   // Which session (index) falls on a weekday this week, or -1 for a rest day
   function sessionFor(wd) {
@@ -549,11 +567,11 @@
         '<span class="t-label" id="tlab-' + k + '" aria-live="polite">' + esc(t.label) + "</span>" +
         '<button class="t-stop" data-timerstop="' + k + '">Stop</button></div>';
     }
-    return '<button class="btn t-start" data-timer="' + k + '">' + icon("play") + "Start " + mv.hold + "s" + (mv.sides === 2 ? " × 2" : "") + "</button>";
+    return '<button class="btn t-start" data-timer="' + k + '">' + icon("play") + "Start " + (mv.hold >= 60 && mv.hold % 60 === 0 ? mv.hold / 60 + " min" : mv.hold + "s") + (mv.sides === 2 ? " × 2" : "") + "</button>";
   }
   function timerMovement(k) {                // "m" / "s" = Between sets slots; "r3" = item 3 of the rest-day routine
-    var r = /^r(\d+)$/.exec(k);
-    if (r) return H && H.restDay && H.restDay.items[+r[1]] || null;
+    var r = /^r(\d+)-(\d+)$/.exec(k);          // "r1-4" = routine 1, item 4 on a rest day
+    if (r) return H && H.restRoutines && H.restRoutines[+r[1]] && H.restRoutines[+r[1]].items[+r[2]] || null;
     var si = sessionFor(dayIdx(today()));
     return si < 0 ? null : hipFor(si, k === "m" ? "mobility" : "strength");
   }
@@ -597,38 +615,51 @@
     if (live && mv.hold) h += timerBlock(k, mv);
     return h + "</div>";
   }
-  // ---------- optional stretch routine on rest / surf days ----------
-  function restOpen() { return !!(S.restDay && S.restDay.date === iso(today()) && S.restDay.open); }
-  function restDone(i) { return !!(S.restDay && S.restDay.date === iso(today()) && S.restDay.done[i]); }
+  // ---------- optional routines on rest / surf days (stretch, knees & ankles) ----------
+  // Saved as S.rest = { date, open: { 0: true }, done: { "0-3": true } } (routine-item), today only.
+  function routines() { return H && Array.isArray(H.restRoutines) ? H.restRoutines.filter(function (r) { return r && Array.isArray(r.items) && r.items.length; }) : []; }
+  function restToday() { return S.rest && S.rest.date === iso(today()) ? S.rest : null; }
+  function restOpen(ri) { var st = restToday(); return !!(st && st.open[ri]); }
+  function anyRestOpen() { var st = restToday(); return !!(st && Object.keys(st.open).some(function (k) { return st.open[k]; })); }
+  function restDone(ri, i) { var st = restToday(); return !!(st && st.done[ri + "-" + i]); }
   function setRest(fn) {
-    var st = S.restDay && S.restDay.date === iso(today()) ? S.restDay : { date: iso(today()), open: false, done: {} };
-    fn(st); S.restDay = st; save(); render();
+    var st = restToday() || { date: iso(today()), open: {}, done: {} };
+    fn(st); S.rest = st; save(); render();
   }
-  function restRoutine() {
-    var R = H && H.restDay;
-    if (!R || !Array.isArray(R.items) || !R.items.length) return "";
-    var h = '<h2 class="section-h">Optional</h2>';
-    if (!restOpen()) {
-      return h + '<div class="card rest-card"><div class="rr-head"><b class="hip-name">' + esc(R.title || "Stretch routine") + "</b>" +
+  // how-to notes by name: hips.js first, then the movement library
+  function howByName(name) {
+    if (H && H.how && H.how[name]) return H.how[name];
+    var mv = M.list.filter(function (x) { return x.name === name; })[0];
+    return mv && mv.how ? mv.how : null;
+  }
+  function restRoutine(R, ri) {
+    var title = R.title || "Stretch routine";
+    if (!restOpen(ri)) {
+      return '<div class="card rest-card"><div class="rr-head"><b class="hip-name">' + esc(title) + "</b>" +
         (R.subtitle ? '<span class="rest">' + esc(R.subtitle) + "</span>" : "") + "</div>" +
-        '<button class="btn green-btn" id="rest-open">Start stretch routine</button></div>';
+        '<button class="btn green-btn" data-ropen="' + ri + '">Start</button></div>';
     }
-    var n = R.items.filter(function (_, i) { return restDone(i); }).length;
-    h += '<div class="card rest-card open"><div class="rr-head"><b class="hip-name">' + esc(R.title || "Stretch routine") + "</b>" +
-      '<span class="rest" id="rest-count">' + n + " of " + R.items.length + " done</span></div><ul class=\"list rr\">";
+    var n = R.items.filter(function (_, i) { return restDone(ri, i); }).length;
+    var h = '<div class="card rest-card open"><div class="rr-head"><b class="hip-name">' + esc(title) + "</b>" +
+      '<span class="rest" id="rest-count-' + ri + '">' + n + " of " + R.items.length + " done</span></div><ul class=\"list rr\">";
     R.items.forEach(function (mv, i) {
-      var d = restDone(i);
+      var d = restDone(ri, i), key = ri + "-" + i;
       h += '<li class="rr-item' + (d ? " done" : "") + '"><div class="rr-row">' +
-        '<div role="button" tabindex="0" aria-pressed="' + d + '" class="rr-tick" data-rtick="' + i + '">' +
+        '<div role="button" tabindex="0" aria-pressed="' + d + '" class="rr-tick" data-rtick="' + key + '">' +
         '<span class="rr-check" aria-hidden="true">' + (d ? icon("check", "ok") : "") + "</span>" +
         '<span class="rr-text"><b>' + esc(mv.name) + "</b><span>" + esc(mv.dose) + "</span></span></div>" +
-        (H.how && H.how[mv.name] ? '<button class="info" data-how="hr' + i + '" aria-label="How to do ' + esc(mv.name) + '">' + icon("info") + "</button>" : "") +
-        "</div>" + (mv.hold ? timerBlock("r" + i, mv) : "") + "</li>";
+        (howByName(mv.name) ? '<button class="info" data-how="hr' + key + '" aria-label="How to do ' + esc(mv.name) + '">' + icon("info") + "</button>" : "") +
+        "</div>" + (mv.hold ? timerBlock("r" + key, mv) : "") + "</li>";
     });
     h += "</ul></div>";
-    if (n === R.items.length) h += '<div class="callout green">' + icon("check", "ok") + "<span><b>Routine done</b>Nice. Enjoy the surf. 🌊</span></div>";
-    h += '<button class="btn" id="rest-close">Hide routine</button>';
+    if (n === R.items.length) h += '<div class="callout green">' + icon("check", "ok") + "<span><b>" + esc(title) + " done</b>Nice. Enjoy the surf. 🌊</span></div>";
+    h += '<button class="btn" data-rclose="' + ri + '">Hide ' + esc(title) + "</button>";
     return h;
+  }
+  function restRoutines() {
+    var list = routines();
+    if (!list.length) return "";
+    return '<h2 class="section-h">Optional</h2>' + list.map(function (R) { return restRoutine(R, H.restRoutines.indexOf(R)); }).join('<div style="height:12px"></div>');
   }
 
   function hipCard(si, live) {
@@ -797,13 +828,23 @@
     m = /^s(\d+)e(\d+)$/.exec(key);
     if (m) {
       var ex = P.sessions[+m[1]] && exList(+m[1])[+m[2]];
-      return ex && (ex.how || ex.cue) ? { title: ex.name, ex: ex, how: ex.how || null } : null;
+      var exHow = ex && (ex.how || howByName(ex.name));
+      return ex && (exHow || ex.cue) ? { title: ex.name, ex: ex, how: exHow || null } : null;
     }
-    m = /^h([msr])(\d+)$/.exec(key);          // Between sets (m / s) and rest-day routine (r) movements
+    m = /^h([ms])(\d+)$/.exec(key);           // Between sets movements (m / s)
     if (m && H) {
-      var pool = m[1] === "m" ? H.mobility : m[1] === "s" ? H.strength : (H.restDay && H.restDay.items) || [];
-      var mv = pool[+m[2]], hw = mv && H.how && H.how[mv.name];
+      var mv = (m[1] === "m" ? H.mobility : H.strength)[+m[2]], hw = mv && howByName(mv.name);
       return hw ? { title: mv.name, dose: mv.dose, how: hw } : null;
+    }
+    m = /^hr(\d+)-(\d+)$/.exec(key);          // rest-day routine movements
+    if (m && H && H.restRoutines && H.restRoutines[+m[1]]) {
+      var rv = H.restRoutines[+m[1]].items[+m[2]], rh = rv && howByName(rv.name);
+      return rh ? { title: rv.name, dose: rv.dose, how: rh } : null;
+    }
+    m = /^l(\d+)$/.exec(key);                 // Library tab
+    if (m && M.list[+m[1]] && M.list[+m[1]].how) {
+      var lv = M.list[+m[1]];
+      return { title: lv.name, dose: lv.sets + " × " + lv.reps, how: lv.how };
     }
     return null;
   }
@@ -865,7 +906,7 @@
           '</span><span class="lib-cue">' + esc(mv.cue) + '</span><span class="lib-eq">' + esc(mv.equipment) + "</span></span>";
         h += pickable
           ? '<button class="row lib link" data-pick="' + idx + '" aria-label="' + esc((picking && picking.mode === "swap" ? "Swap in " : "Add ") + mv.name) + '">' + inner + icon("plus", "add") + "</button>"
-          : '<div class="row lib">' + inner + "</div>";
+          : '<div class="row lib">' + inner + (mv.how ? '<button class="info lib-info" data-how="l' + idx + '" aria-label="How to do ' + esc(mv.name) + '">' + icon("info") + "</button>" : "") + "</div>";
       });
       h += "</div>";
     });
@@ -901,7 +942,7 @@
       var r = header(longDate(t), "", "", cyclePill(ci));
       r += '<div class="rest-hero"><div class="wave" aria-hidden="true">🌊</div><h1>Rest Day</h1><p class="subtitle">Go surf.</p></div>';
       if (next) r += '<div class="group"><div class="row">Next lift<span class="value">' + esc(DAY_LONG[dayIdx(next)]) + "</span></div></div>";
-      r += restRoutine();
+      r += restRoutines();
       return r + rulesNote();
     }
 
@@ -965,7 +1006,21 @@
     h += "</div></div>";
     var c = S.liftDays.length;
     h += '<p class="footnote" id="days-note">' + (c === 3 ? "3 days picked. " : c + " of 3 picked. Tap a day to " + (c < 3 ? "add" : "remove") + " it. ") +
-      "Sessions go Day 1 → 2 → 3 in order.</p>";
+      "Then choose the workout for each day below.</p>";
+
+    var picked = sortedLiftDays();
+    if (picked.length) {
+      h += '<h2 class="section-h">Workout for each day</h2><div class="group">';
+      picked.forEach(function (d, pos) {
+        var cur = planFor(d, pos);
+        h += '<div class="row"><label class="plan-day" for="plan-' + d + '" aria-label="' + DAY_LONG[d] + '">' + DAY_NAMES[d] + "</label>" +
+          '<select class="pill-select" id="plan-' + d + '" data-plan="' + d + '">' +
+          P.sessions.map(function (s, si) {
+            return '<option value="' + si + '"' + (si === cur ? " selected" : "") + ">" + esc(s.title) + "</option>";
+          }).join("") + "</select></div>";
+      });
+      h += '</div><p class="footnote">This is your plan for every week. "Swap Session" on Today only changes the current week.</p>';
+    }
 
     var ci = cycleInfo();
     h += '<h2 class="section-h">5-week cycle</h2><div class="group">';
@@ -1005,7 +1060,7 @@
       b.classList.toggle("active", on);
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
-    keepAwake(tab === "today" && (sessionFor(dayIdx(today())) >= 0 || restOpen()));
+    keepAwake(tab === "today" && (sessionFor(dayIdx(today())) >= 0 || anyRestOpen()));
   }
 
   function go(t) { tab = t; confirmRestart = false; confirmReset = -1; window.scrollTo(0, 0); render(); }
@@ -1058,9 +1113,14 @@
       return;
     }
     if (el.dataset.hipswap) { openHipSwap(el.dataset.hipswap); return; }
-    if (el.dataset.rtick) { var ri = +el.dataset.rtick; setRest(function (st) { if (st.done[ri]) delete st.done[ri]; else st.done[ri] = true; }); return; }
-    if (el.id === "rest-open") { setRest(function (st) { st.open = true; }); return; }
-    if (el.id === "rest-close") { if (timer && /^r/.test(timer.k)) stopTimer(true); setRest(function (st) { st.open = false; }); return; }
+    if (el.dataset.rtick) { var rk = el.dataset.rtick; setRest(function (st) { if (st.done[rk]) delete st.done[rk]; else st.done[rk] = true; }); return; }
+    if (el.dataset.ropen) { var ro = el.dataset.ropen; setRest(function (st) { st.open[ro] = true; }); return; }
+    if (el.dataset.rclose) {
+      var rc = el.dataset.rclose;
+      if (timer && timer.k.indexOf("r" + rc + "-") === 0) stopTimer(true);
+      setRest(function (st) { delete st.open[rc]; });
+      return;
+    }
     if (el.dataset.timer) { startTimer(el.dataset.timer); return; }
     if (el.dataset.timerstop) { stopTimer(); return; }
     if (el.dataset.swap) { var sp = el.dataset.swap.split(":"); openLibrary("swap", +sp[0], +sp[1]); return; }
@@ -1110,6 +1170,17 @@
   });
 
   document.addEventListener("change", function (e) {
+    if (e.target.hasAttribute && e.target.hasAttribute("data-plan")) {
+      var wd = +e.target.dataset.plan, si = +e.target.value;
+      var todayWas = sessionFor(dayIdx(today()));
+      S.plan[wd] = si;
+      S.order = null;                                   // the new plan applies straight away (clears this week's swap)
+      if (sessionFor(dayIdx(today())) !== todayWas) S.ticks = null;   // today's workout changed: start its sets fresh
+      save(); render();
+      var again = document.getElementById("plan-" + wd);
+      if (again) again.focus({ preventScroll: true });
+      return;
+    }
     if (e.target.hasAttribute && e.target.hasAttribute("data-focus")) {
       libFocus = e.target.value;
       if (picking) document.getElementById("pick-list").innerHTML = libraryRows(true);   // sheet stays open on the day
